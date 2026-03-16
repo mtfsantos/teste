@@ -1,0 +1,23 @@
+name: Migrar Imagem Greenbone
+
+on: 
+  workflow_dispatch: # Permite rodar o botão manualmente
+
+jobs:
+  migrar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Puxar imagem da Greenbone (Rede do GitHub é estável)
+        run: docker pull registry.community.greenbone.net/community/ospd-openvas:22.9.0
+
+      - name: Taguear para o seu Docker Hub
+        run: docker tag registry.community.greenbone.net/community/ospd-openvas:22.9.0 ${{ secrets.DOCKERHUB_USERNAME }}/ospd-openvas:22.9.0
+
+      - name: Empurrar para o seu Docker Hub
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/ospd-openvas:22.9.0
